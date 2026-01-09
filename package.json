@@ -1,0 +1,31 @@
+{
+  "name": "github-mcp-control-plane",
+  "version": "1.0.0",
+  "description": "Production-ready GitHub MCP server on Cloudflare Workers with enterprise-grade security",
+  "main": "src/mcp/entrypoint.js",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "vitest",
+    "test:coverage": "vitest --coverage",
+    "validate-config": "node src/cli/validate-config.js"
+  },
+  "keywords": [
+    "mcp",
+    "github",
+    "cloudflare-workers",
+    "model-context-protocol"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "ajv": "^8.12.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "vitest": "^1.0.4",
+    "@vitest/coverage-v8": "^1.0.4",
+    "wrangler": "^3.22.0"
+  }
+}

@@ -1,0 +1,316 @@
+{
+  "tools": [
+    {
+      "name": "list_repositories",
+      "category": "read-only",
+      "description": "List repositories accessible to the authenticated user",
+      "requiredPermissions": ["read:org", "repo"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 30
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["all", "public", "private"]
+          },
+          "type": {
+            "type": "string",
+            "enum": ["all", "owner", "member"]
+          }
+        }
+      }
+    },
+    {
+      "name": "fetch_file",
+      "category": "read-only",
+      "description": "Fetch file contents from a repository",
+      "requiredPermissions": ["repo"],
+      "inputSchema": {
+        "type": "object",
+        "required": ["owner", "repo", "path"],
+        "properties": {
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ref": {
+            "type": "string",
+            "description": "Branch, tag, or commit SHA"
+          }
+        }
+      }
+    },
+    {
+      "name": "list_files",
+      "category": "read-only",
+      "description": "List files in a directory",
+      "requiredPermissions": ["repo"],
+      "inputSchema": {
+        "type": "object",
+        "required": ["owner", "repo"],
+        "properties": {
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "default": ""
+          },
+          "ref": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_repository_info",
+      "category": "read-only",
+      "description": "Get repository metadata",
+      "requiredPermissions": ["repo"],
+      "inputSchema": {
+        "type": "object",
+        "required": ["owner", "repo"],
+        "properties": {
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "create_branch",
+      "category": "write-controlled",
+      "description": "Create a new branch from an existing branch",
+      "requiredPermissions": ["repo", "write:org"],
+      "inputSchema": {
+        "type": "object",
+        "required": ["owner", "repo", "branch"],
+        "properties": {
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "branch": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9/_-]+$"
+          },
+          "fromBranch": {
+            "type": "string",
+            "default": "main"
+          }
+        }
+      }
+    },
+    {
+      "name": "create_commit",
+      "category": "write-controlled",
+      "description": "Create a commit with file changes",
+      "requiredPermissions": ["repo", "write:org"],
+      "inputSchema": {
+        "type": "object",
+        "required": ["owner", "repo", "branch", "files", "message"],
+        "properties": {
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "branch": {
+            "type": "string",
+            "minLength": 1
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["path", "content"],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "content": {
+                  "type": "string"
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    {
+      "name": "batch_create_commits",
+      "category": "write-controlled",
+      "description": "Create commits with 100+ files in batches",
+      "requiredPermissions": ["repo", "write:org"],
+      "inputSchema": {
+        "type": "object",
+        "required": ["owner", "repo", "branch", "files", "message"],
+        "properties": {
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "branch": {
+            "type": "string",
+            "minLength": 1
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["path", "content"],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "content": {
+                  "type": "string"
+                }
+              }
+            },
+            "minItems": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "batchSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          }
+        }
+      }
+    },
+    {
+      "name": "trigger_workflow",
+      "category": "workflow",
+      "description": "Trigger a GitHub Actions workflow",
+      "requiredPermissions": ["repo", "workflow"],
+      "inputSchema": {
+        "type": "object",
+        "required": ["owner", "repo", "workflowId"],
+        "properties": {
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "workflowId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ref": {
+            "type": "string",
+            "default": "main"
+          },
+          "inputs": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_workflow_status",
+      "category": "workflow",
+      "description": "Get the status of a workflow run",
+      "requiredPermissions": ["repo"],
+      "inputSchema": {
+        "type": "object",
+        "required": ["owner", "repo", "runId"],
+        "properties": {
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "runId": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "get_workflow_logs",
+      "category": "workflow",
+      "description": "Get logs from a workflow run",
+      "requiredPermissions": ["repo"],
+      "inputSchema": {
+        "type": "object",
+        "required": ["owner", "repo", "runId"],
+        "properties": {
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "runId": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  ]
+}
